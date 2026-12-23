@@ -440,7 +440,7 @@ function buildBoard(){
  if(currentTemplate==='art'){
    workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="image-grid" id="artGrid">${Array.from({length:3},(_,i)=>artEntry(i)).join('')}</div><button class="add-entry no-export" id="addArt">＋ 添加更多</button></div>`;
  }else{
-   const heading=currentTemplate==='repo'?'REPO 收藏夹':currentTemplate==='recent'?'最近在孝':'角色';
+   const heading=currentTemplate==='repo'?'REPO 收藏夹':currentTemplate==='recent'?'最近在孝':'';
    const en=currentTemplate==='love'?'CHARACTERPING NOTES':'MY REPO';
    const panelHead=currentTemplate==='likes'?'':`<div class="panel-head"><span class="panel-badge">${heading}</span><span class="panel-en">${en}</span></div>`;
    const entryMarkup=currentTemplate==='love'?loveEntry()+loveEntry():commonEntry(t.kind,0)+commonEntry(t.kind,1);
