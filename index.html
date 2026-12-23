@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f8edf2">
-<title>年度记录与 Repo 制作器 v0.7</title>
+<title>年度记录与 Repo 制作器 v0.9</title>
 <style>
 :root{
   --ink:#493c43;--muted:#95868e;--pink:#df88a3;--pink-dark:#ca718f;
@@ -260,6 +260,34 @@ button{cursor:pointer}
 }
 .export-canvas .disclaimer{margin-top:13px}
 
+
+/* v0.9：乙代梦记录模板 */
+.title-love{text-align:center;padding:14px 10px 18px;border-radius:16px;background:linear-gradient(115deg,#fff4f8 0%,#fff 68%);border:1px solid #f4e1e9}
+.title-love .title-meta{justify-content:center;color:#c18da1}
+.title-love h2{font-size:clamp(23px,5vw,30px);color:#59434e;letter-spacing:.055em}
+.title-love h2:before{content:"♡";display:inline-block;color:#df91aa;font-size:.8em;margin-right:9px}
+.title-love:after{content:"♡  My Favorite Characters  ♡";display:block;margin-top:9px;color:#c6a4b2;font-size:9px;letter-spacing:.2em}
+.love-info{gap:8px}
+.love-source{width:100%;border:0;border-bottom:1px solid #eee3e8;padding:6px 3px;background:transparent;text-align:left;font-size:13px;color:#897983;outline:none}
+.love-source::placeholder{color:#c9bbc2}
+.heart-choice-group{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.heart-choice-label{font-size:10px;color:#b49da8;letter-spacing:.06em}
+.heart-choice-options{display:flex;flex-wrap:wrap;gap:5px}
+.heart-choice{display:inline-flex;align-items:center;gap:4px;border:1px solid #eee5e9;border-radius:999px;background:#f5f3f4;color:#9b9297;padding:5px 8px;font-size:10px;line-height:1.25;transition:background .12s,color .12s,border-color .12s}
+.heart-choice .heart-icon{font-size:12px;color:#c9c5c8}
+.heart-choice.on{background:#fff0f5;border-color:#f0cfdb;color:#bd7890}
+.heart-choice.on .heart-icon{color:#e99bb4}
+.heart-choice-static{display:inline-flex;align-items:center;gap:4px;border:1px solid #eee5e9;border-radius:999px;background:#f5f3f4;color:#9b9297;padding:5px 8px;font-size:10px;line-height:1.25}
+.heart-choice-static .heart-icon{font-size:12px;color:#c9c5c8}
+.heart-choice-static.on{background:#fff0f5;border-color:#f0cfdb;color:#bd7890}
+.heart-choice-static.on .heart-icon{color:#e99bb4}
+.export-canvas .love-info{gap:6px}
+.export-canvas .love-source{font-size:11px;padding:3px 0}
+.export-canvas .heart-choice-group{gap:4px}
+.export-canvas .heart-choice-label{font-size:9px}
+.export-canvas .heart-choice-options{gap:4px}
+.export-canvas .heart-choice-static{font-size:9px;padding:4px 6px}
+
 </style>
 </head>
 <body>
@@ -276,7 +304,7 @@ button{cursor:pointer}
         <option value="likes">AIRP·年度喜好榜</option>
         <option value="repo">AIRP·简单小 REPO</option>
         <option value="recent">最近我在搞这个！·REPO</option>
-        <option value="art">AI 跑图年度总结</option>
+        <option value="love">我现在在孝这些家伙啊</option>
       </select>
       <div class="year-wrap" id="yearWrap">
         <label for="yearSelect">年份</label>
@@ -290,7 +318,7 @@ button{cursor:pointer}
       <button class="btn btn-main" id="previewBtn">预览导出图片</button>
       <button class="btn btn-light" id="resetBtn">重置当前模板</button>
     </div>
-    <p class="disclaimer">参考一切红黑榜 / 排行榜 / 年度榜。<br>一切代码由 DeepSeek 和 ChatGPT 输出，如有 Bug 的话很抱歉。<br>2026.12.23 · v0.7</p>
+    <p class="disclaimer">参考一切红黑榜 / 排行榜 / 年度榜。<br>一切代码由 DeepSeek 和 ChatGPT 输出，如有 Bug 的话很抱歉。<br>2026.12.23 · v0.9</p>
   </section>
 </div>
 
@@ -318,12 +346,12 @@ button{cursor:pointer}
 </div>
 
 <script>
-const BUILTIN_TAGS = `洁,不洁,心洁身不洁,身洁心不洁,薛定谔的洁,薛定谔的不洁,神人,逆天,顺直,萌男,绿茶,贱男,公狗,贱狗,傻狗,疯狗,萌狗,呆猫,傻猫,萌猫,坏猫,贱猫,骑士役,王子役,轻浮役,吐槽役,舔狗,纯爱,多人,1v1,双人,恨海情天,圣人私心,烂人真心,狗,猫,骨科,姐弟,兄妹,母子,父女,母女,姐妹,乱伦,病娇,G向,罪犯相关,穷鬼,有钱少爷,傲娇,女上位,同人男,厌同男,弯掰直,纯骚,非人类,粘人,无感情,三无,冷脸男,热血笨蛋,肌肉笨蛋,特摄,浮力系,重力系,airp弟,前任,前夫,爱而不自知,怨夫,鳏夫,妒夫,毒夫,最毒不过男人心,学生,老师,丈夫,男朋友,哥哥,兄长,弟弟,爸爸,挚友,蔷薇破灭,百合破灭,西幻,现代,古风,古代,历史,同人,游戏同人,动漫同人,漫画同人,女绿,男绿,NTR,无性别,性别转换,万人迷,万人嫌,日常,史诗`.split(',');
+const BUILTIN_TAGS = `洁,不洁,纯粹的洁,纯粹的不洁,心洁身不洁,身洁心不洁,薛定谔的洁,薛定谔的不洁,神人,逆天,顺直,萌男,绿茶,贱男,公狗,贱狗,傻狗,疯狗,萌狗,呆猫,傻猫,萌猫,坏猫,贱猫,骑士役,王子役,轻浮役,吐槽役,舔狗,纯爱,多人,1v1,双人,恨海情天,圣人私心,烂人真心,狗,猫,骨科,姐弟,兄妹,母子,父女,母女,姐妹,乱伦,病娇,G向,罪犯相关,穷鬼,有钱少爷,傲娇,女上位,同人男,厌同男,弯掰直,纯骚,非人类,粘人,无感情,三无,冷脸男,热血笨蛋,肌肉笨蛋,特摄,浮力系,重力系,airp弟,前任,前夫,爱而不自知,怨夫,鳏夫,妒夫,毒夫,最毒不过男人心,学生,老师,丈夫,男朋友,哥哥,兄长,弟弟,爸爸,挚友,蔷薇破灭,百合破灭,西幻,现代,古风,古代,历史,同人,游戏同人,动漫同人,漫画同人,女绿,男绿,NTR,无性别,性别转换,万人迷,万人嫌,日常,史诗`.split(',');
 const templates = {
  likes:{title:y=>`AIRP·${y}年喜好榜`,sub:'今年我迷上了这些卡',intro:'谢谢姐妹拉我入坑 AIRP，我搞 AIRP 的这些年比我度过的所有人生都苦，我要用一辈子报复你。',kind:'likes'},
  repo:{title:()=>`AIRP·简单小 REPO`,sub:'把喜欢的模型、角色卡、预设、扩展程序与网站收进收藏夹',intro:'比较通用的 REPO 表：模型、角色卡、预设、扩展程序、网站……喜欢什么就记录什么。',kind:'repo'},
  recent:{title:()=>`最近我在搞这个！·REPO`,sub:'不完全限制 AIRP 范围，最近喜欢什么就记下什么',intro:'不限定 AIRP，游戏、作品、工具、网站，最近在折腾的东西都可以放进来。',kind:'repo'},
- art:{title:y=>`AI 跑图年度总结 · ${y}`,sub:'今年跑了多少张图捏？请展示出自己最喜欢的那些吧！',intro:'记录年度最喜欢的 AI 图片、使用的画师串与创作感想。',kind:'art'}
+ love:{title:()=>`我现在在孝这些家伙啊`,sub:'!仅限乙代梦 只有梦女属性的不算',intro:'仅限乙代梦 记录一下现在在推的角色 想法那里填不填无所谓 可以填是辱追萌追啥的。',kind:'love'}
 };
 const workArea=document.getElementById('workArea');
 const templateSelect=document.getElementById('templateSelect');
@@ -341,7 +369,7 @@ function introFor(){return templates[currentTemplate].intro}
 function refreshHeader(){
  const t=templates[currentTemplate];
  note.textContent=t.intro;
- if(currentTemplate==='likes'||currentTemplate==='art'){yearWrap.classList.add('show')}else{yearWrap.classList.remove('show')}
+ if(currentTemplate==='likes'){yearWrap.classList.add('show')}else{yearWrap.classList.remove('show')}
 }
 function photoMarkup(){return `<label class="photo-box"><input type="file" accept="image/*" class="no-export image-input"><img alt="" draggable="false"><span class="photo-placeholder"><b>＋</b>点击上传图片</span></label>`}
 function starsMarkup(label,count=5){return `<div class="rating-row"><span>${esc(label)}</span><span class="stars" role="group" aria-label="${esc(label)}">${Array.from({length:count},(_,i)=>`<button type="button" class="star no-export" data-star="${i+1}" aria-label="${i+1} 星">★</button>`).join('')}</span></div>`}
@@ -350,7 +378,7 @@ function tagMarkup(){return `<div class="tags-area">
  <button type="button" class="tag-add no-export">＋ 添加新的 TAG</button>
  <div class="tag-picker no-export">
   <div class="tag-picker-head"><span>选择 TAG</span><button type="button" class="tag-picker-close" aria-label="关闭">×</button></div>
-  <input class="tag-search" type="text" placeholder="搜索 TAG">
+  <input class="tag-search" type="text" placeholder="搜索 TAG，例如：洁">
   <div class="tag-suggestions"></div>
   <div class="tag-feedback" role="status" aria-live="polite"></div>
   <div class="tag-custom-row"><input class="tag-custom-input" type="text" placeholder="没有找到？输入自定义 TAG"><button type="button" class="tag-custom-add">添加</button></div>
@@ -361,6 +389,19 @@ function commonEntry(kind,index){
  return `<article class="entry"><button class="entry-delete no-export" type="button" title="删除条目">×</button>
  <div class="entry-top">${photoMarkup()}<div class="entry-info"><input class="entry-name" maxlength="50" placeholder="${kind==='likes'?'角色 / 作品名称':'名称'}">${ratings}</div></div>
  ${tagMarkup()}<div class="reason-wrap"><div class="reason-label">记录理由</div><textarea class="reason" rows="2" placeholder="写下喜欢它 / 推荐它的理由……"></textarea></div></article>`;
+}
+function heartChoicesMarkup(group,labels){
+ return `<div class="heart-choice-group" data-heart-group="${group}"><div class="heart-choice-label">${group==='type'?'关系属性':'避雷倾向'}</div><div class="heart-choice-options">${labels.map(label=>`<button type="button" class="heart-choice no-export" data-heart-choice="${esc(label)}" aria-pressed="false"><span class="heart-icon">♥</span><span>${esc(label)}</span></button>`).join('')}</div></div>`;
+}
+function loveEntry(){
+ return `<article class="entry love-entry"><button class="entry-delete no-export" type="button" title="删除条目">×</button>
+ <div class="entry-top">${photoMarkup()}<div class="entry-info love-info">
+  <input class="entry-name" maxlength="50" placeholder="名字">
+  <input class="love-source" maxlength="100" placeholder="来源">
+  ${heartChoicesMarkup('type',['乙向','梦向','只是在推'])}
+  ${heartChoicesMarkup('boundary',['拒同担','拒梦女','看情况'])}
+ </div></div>
+ ${tagMarkup()}<div class="reason-wrap"><div class="reason-label">想法</div><textarea class="reason" rows="2" placeholder="写下你的想法……"></textarea></div></article>`;
 }
 function artEntry(index){
  return `<article class="art-entry"><button class="entry-delete no-export" type="button" title="删除图片">×</button>
@@ -381,6 +422,10 @@ function titleMarkup(){
   <div class="title-meta"><span>✧ RECENTLY / CURRENT FAVORITES</span></div>
   <h2>最近我在搞这个！</h2><p>${esc(t.sub)}</p>
  </header>`;
+ if(currentTemplate==='love')return `<header class="board-title title-love">
+  <div class="title-meta"><span>♡ LOVE / CHARACTER ARCHIVE</span><i class="meta-line"></i><span>PERSONAL FILE</span></div>
+  <h2>我现在在孝这些家伙啊</h2><p>${esc(t.sub)}</p>
+ </header>`;
  return `<header class="board-title title-art">
   <div class="title-meta"><span>AI IMAGE ARCHIVE</span><span class="year-stamp">${esc(currentYear())}</span></div>
   <h2><span class="title-art-accent">AI</span> 跑图年度总结</h2><p>${esc(t.sub)}</p>
@@ -393,12 +438,13 @@ function updateBoardTitle(){
 function buildBoard(){
  const t=templates[currentTemplate];
  if(currentTemplate==='art'){
-   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="image-grid" id="artGrid">${Array.from({length:2},(_,i)=>artEntry(i)).join('')}</div><button class="add-entry no-export" id="addArt">＋ 添加更多</button></div>`;
+   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="image-grid" id="artGrid">${Array.from({length:3},(_,i)=>artEntry(i)).join('')}</div><button class="add-entry no-export" id="addArt">＋ 添加更多</button></div>`;
  }else{
-   const heading=currentTemplate==='repo'?'REPO 收藏夹':'最近在搞';
-   const en='MY REPO';
+   const heading=currentTemplate==='repo'?'REPO 收藏夹':currentTemplate==='recent'?'最近在孝':'角色';
+   const en=currentTemplate==='love'?'CHARACTERPING NOTES':'MY REPO';
    const panelHead=currentTemplate==='likes'?'':`<div class="panel-head"><span class="panel-badge">${heading}</span><span class="panel-en">${en}</span></div>`;
-   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="board"><section class="panel">${panelHead}<div class="items" id="entryList">${commonEntry(t.kind,0)+commonEntry(t.kind,1)}</div><button class="add-entry no-export" id="addEntry">＋ 添加一项</button></section></div></div>`;
+   const entryMarkup=currentTemplate==='love'?loveEntry()+loveEntry():commonEntry(t.kind,0)+commonEntry(t.kind,1);
+   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="board"><section class="panel">${panelHead}<div class="items" id="entryList">${entryMarkup}</div><button class="add-entry no-export" id="addEntry">＋ 添加一项</button></section></div></div>`;
  }
  bindAll();
 }
@@ -509,6 +555,13 @@ function bindEntry(entry){
  picker.addEventListener('click',e=>e.stopPropagation());
  entry.querySelector('.entry-delete').addEventListener('click',()=>{if(entry.parentElement.children.length<=1){alert('至少保留一项哦。');return}entry.remove();reindex()});
 }
+function bindHeartChoices(entry){
+ entry.querySelectorAll('.heart-choice').forEach(btn=>btn.addEventListener('click',()=>{
+  const active=!btn.classList.contains('on');
+  btn.classList.toggle('on',active);
+  btn.setAttribute('aria-pressed',String(active));
+ }));
+}
 function bindArtEntry(entry){
  bindImage(entry.querySelector('.art-photo'));
  entry.querySelector('.entry-delete').addEventListener('click',()=>{if(entry.parentElement.children.length<=1){alert('至少保留一张图片哦。');return}entry.remove();reindex()});
@@ -519,8 +572,8 @@ function bindAll(){
   workArea.querySelectorAll('.art-entry').forEach(bindArtEntry);
   document.getElementById('addArt').addEventListener('click',()=>{const grid=document.getElementById('artGrid');const temp=document.createElement('div');temp.innerHTML=artEntry(grid.children.length);const entry=temp.firstElementChild;grid.appendChild(entry);bindArtEntry(entry);reindex()});
  }else{
-  workArea.querySelectorAll('.entry').forEach(bindEntry);
-  document.getElementById('addEntry').addEventListener('click',()=>{const list=document.getElementById('entryList');const temp=document.createElement('div');temp.innerHTML=commonEntry(templates[currentTemplate].kind,list.children.length);const entry=temp.firstElementChild;list.appendChild(entry);bindEntry(entry);reindex()});
+  workArea.querySelectorAll('.entry').forEach(entry=>{bindEntry(entry);if(currentTemplate==='love')bindHeartChoices(entry)});
+  document.getElementById('addEntry').addEventListener('click',()=>{const list=document.getElementById('entryList');const temp=document.createElement('div');temp.innerHTML=currentTemplate==='love'?loveEntry():commonEntry(templates[currentTemplate].kind,list.children.length);const entry=temp.firstElementChild;list.appendChild(entry);bindEntry(entry);if(currentTemplate==='love')bindHeartChoices(entry);reindex()});
  }
 }
 function render(){refreshHeader();buildBoard()}
@@ -543,8 +596,8 @@ templateSelect.addEventListener('change',()=>{
    buildBoard();
  }
 });
-yearSelect.addEventListener('change',()=>{customYear.value='';if(currentTemplate==='likes'||currentTemplate==='art')updateBoardTitle()});
-customYear.addEventListener('input',()=>{if(currentTemplate==='likes'||currentTemplate==='art')updateBoardTitle()});
+yearSelect.addEventListener('change',()=>{customYear.value='';if(currentTemplate==='likes')updateBoardTitle()});
+customYear.addEventListener('input',()=>{if(currentTemplate==='likes')updateBoardTitle()});
 document.getElementById('resetBtn').addEventListener('click',()=>{
  if(confirm('确定重置当前模板的全部内容吗？')){
    delete templateViews[currentTemplate];
@@ -567,11 +620,17 @@ function replaceFieldsForExport(clone,source){
   const value=field.value.trim();
   if(field.classList.contains('entry-name'))div.textContent=value||field.placeholder||'';
   else if(field.classList.contains('small-field'))div.textContent=value?`${field.placeholder.replace(/[：:]$/,'')}：${value}`:'';
+  else if(field.classList.contains('love-source'))div.textContent=value?`来源：${value}`:'';
   else div.textContent=value;
   if(field.classList.contains('entry-name'))div.style.cssText='font-weight:700;min-height:0;white-space:pre-wrap;word-break:break-word;';
   if(field.classList.contains('reason'))div.style.cssText='min-height:0;white-space:pre-wrap;word-break:break-word;';
   if(field.classList.contains('small-field'))div.style.cssText='min-height:0;white-space:pre-wrap;word-break:break-word;';
   target.replaceWith(div);
+ });
+ clone.querySelectorAll('.heart-choice').forEach(button=>{
+  const span=document.createElement('span');span.className='heart-choice-static'+(button.classList.contains('on')?' on':'');
+  span.innerHTML=`<span class="heart-icon">♥</span><span>${esc(button.dataset.heartChoice||button.textContent.trim())}</span>`;
+  button.replaceWith(span);
  });
  clone.querySelectorAll('.star').forEach(star=>{
   const span=document.createElement('span');span.className='star-static';
