@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8edf2">
+<title>年度记录与 Repo 制作器 v0.7</title>
+<style>
+:root{
+  --ink:#493c43;--muted:#95868e;--pink:#df88a3;--pink-dark:#ca718f;
+  --pink-soft:#f8e3eb;--pink-bg:#fff8fb;--line:#f0e5ea;
+  --purple:#8d78bd;--shadow:0 18px 48px rgba(163,119,139,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 50px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 0% 0%,#fbeaf1 0%,transparent 65%),radial-gradient(800px 500px at 100% 0%,#f1edf7 0%,transparent 60%),#fcf9fb}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:auto}
+.top{text-align:center;margin:10px 0 24px}
+.top h1{font-size:clamp(23px,4vw,34px);letter-spacing:.12em;margin:0;color:#51414a}
+.top .sub-en{font-size:10px;letter-spacing:.34em;color:#c6aeb9;margin-top:9px}
+.top .rule{height:1px;width:56px;margin:16px auto;background:linear-gradient(90deg,transparent,#e8bdcd,transparent)}
+.editor{background:#fff;border:1px solid #f1e8ed;border-radius:25px;padding:22px;box-shadow:var(--shadow)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:18px}
+.toolbar select,.toolbar input{border:1px solid #eadde4;background:#fff;border-radius:12px;padding:10px 13px;color:var(--ink);min-height:42px}
+.toolbar .year-wrap{display:none;align-items:center;gap:8px}
+.toolbar .year-wrap.show{display:flex}
+.toolbar .year-wrap input{width:100px}
+.template-note{background:#fff8fb;border:1px solid #f5e4eb;border-radius:15px;padding:13px 16px;margin:0 auto 20px;max-width:900px;color:#927e88;font-size:13px;line-height:1.8}
+.template-note strong{color:#bd7890}
+.board-title{text-align:center;margin:12px 0 22px}
+.board-title h2{margin:0;font-size:25px;letter-spacing:.06em}
+.board-title p{margin:8px 0 0;color:#ad9da5;font-size:12px;letter-spacing:.08em}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.panel{min-width:0;border-radius:21px;padding:17px;background:linear-gradient(180deg,#fff5f8,#fff 50%);border:1px solid #f5dce6}
+.panel-head{display:flex;align-items:center;gap:10px;margin:0 0 14px 2px}
+.panel-badge{background:linear-gradient(135deg,#efa9bf,#d97f9c);color:#fff;border-radius:99px;padding:6px 16px;font-size:13px;font-weight:700;letter-spacing:.12em}
+.panel-en{font-size:10px;letter-spacing:.25em;color:#c6aeb9}
+.items{display:grid;grid-template-columns:1fr;gap:13px}
+.entry{position:relative;background:#fff;border:1px solid #eee6ea;border-radius:17px;padding:17px 16px 15px;min-width:0}
+.entry-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.photo-box{width:100%;aspect-ratio:1/1;border:1.5px dashed #ecc6d5;border-radius:15px;background:#fff7fa;overflow:hidden;display:grid;place-items:center;position:relative;color:#c99aaa}
+.photo-box img{width:100%;height:100%;object-fit:cover;display:none}
+.photo-box.has-image img{display:block}
+.photo-box.has-image .photo-placeholder{display:none}
+.photo-placeholder{text-align:center;font-size:12px;line-height:1.8;pointer-events:none}
+.photo-placeholder b{display:block;font-size:25px;font-weight:400}
+.photo-box input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.entry-info{min-width:0;display:flex;flex-direction:column;gap:10px}
+.entry-name{width:100%;border:0;border-bottom:1px solid #eee3e8;padding:7px 3px;background:transparent;text-align:left;font-size:18px;font-weight:700;color:var(--ink);outline:none}
+.entry-name::placeholder,.reason::placeholder,.small-field::placeholder{color:#c9bbc2;font-weight:400}
+.rating-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#897a83}
+.stars{display:inline-flex;gap:3px;white-space:nowrap}
+.star{border:0;background:transparent;padding:0 1px;font-size:22px;line-height:1;color:#d9d5d8;transition:transform .12s,color .12s}
+.star.on{color:#e58ca8}
+.star:active{transform:scale(.88)}
+.tags-area{margin-top:12px;min-height:0}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:99px;background:#fff0f5;color:#c47791;padding:5px 9px;font-size:11px;line-height:1.3}
+.tag button{border:0;background:transparent;color:#c47791;padding:0 1px;font-size:13px}
+.tag-editor{display:none;gap:7px;margin-top:8px;align-items:center}
+.tag-editor.open{display:flex}
+.tag-editor input{min-width:0;flex:1;border:1px solid #f0dce5;border-radius:9px;padding:8px 9px;font-size:12px;outline:none}
+.mini-btn,.tag-add{border:1px solid #efdce4;background:#fff;border-radius:9px;padding:7px 10px;color:#bd8195;font-size:11px;white-space:nowrap}
+.tag-add{margin-top:8px}
+.reason-wrap{margin-top:12px}
+.reason-label{font-size:11px;color:#b49da8;letter-spacing:.08em;margin-bottom:5px}
+.reason{display:block;width:100%;min-height:58px;resize:vertical;border:1px solid #f0e7eb;border-radius:11px;padding:9px 10px;font-size:13px;line-height:1.7;color:#776a72;outline:none}
+.entry-number{position:absolute;top:9px;left:12px;font-size:10px;color:#e0b9c8;font-weight:700;z-index:1}
+.entry-delete{position:absolute;top:7px;right:9px;border:0;border-radius:50%;width:25px;height:25px;background:#fbf0f4;color:#c18da0;font-size:17px;line-height:1}
+.add-entry{width:100%;border:1px dashed #e8cbd6;border-radius:13px;background:#fffafd;color:#bd8297;padding:11px;font-size:12px;letter-spacing:.05em}
+.add-entry:hover{background:#fff3f7}
+.export-tools{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin:22px 0 0}
+.btn{border:0;border-radius:99px;padding:12px 25px;font-size:13px;font-weight:650;letter-spacing:.08em}
+.btn-main{background:linear-gradient(135deg,#efa9bf,#d77c99);color:white;box-shadow:0 10px 22px rgba(215,124,153,.22)}
+.btn-light{background:#fff;border:1px solid #eee1e7;color:#9e8792}
+.disclaimer{text-align:center;color:#b7a9b0;font-size:11px;line-height:1.8;margin:19px auto 0;max-width:900px}
+.image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.art-entry{background:#fff;border:1px solid #eee5ea;border-radius:15px;padding:12px;min-width:0;position:relative}
+.art-photo{width:100%;aspect-ratio:1/1;border:1.5px dashed #d9c9ee;background:#faf7ff;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center;color:#9b87c3}
+.art-photo img{width:100%;height:100%;object-fit:cover;display:none}
+.art-photo.has-image img{display:block}
+.art-photo.has-image .photo-placeholder{display:none}
+.art-photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.art-fields{display:grid;gap:7px;margin-top:10px}
+.small-field{width:100%;border:1px solid #eee6f1;border-radius:8px;padding:8px;font-size:11px;color:var(--ink);outline:none}
+.art-entry .entry-delete{top:5px;right:5px}
+.preview-overlay{display:none;position:fixed;inset:0;background:rgba(45,34,41,.62);z-index:1000;padding:18px;overflow:auto;align-items:center;justify-content:center}
+.preview-overlay.show{display:flex}
+.preview-dialog{background:#fff;border-radius:20px;padding:18px;width:min(960px,100%);max-height:94vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 70px rgba(0,0,0,.25)}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.preview-head h3{margin:0;font-size:17px}
+.preview-head button{border:0;background:#f8eff3;border-radius:50%;width:32px;height:32px;color:#9a7f8b;font-size:20px}
+.preview-image-wrap{overflow:auto;background:#f7f3f5;border-radius:12px;padding:10px;text-align:center}
+#previewImage{display:block;max-width:100%;height:auto;margin:auto;border-radius:6px}
+.preview-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.preview-hint{text-align:center;color:#a999a1;font-size:11px;margin:0}
+.hidden{display:none!important}
+@media(max-width:700px){
+ body{padding:12px 9px 30px}.editor{padding:13px;border-radius:19px}
+ .board{grid-template-columns:1fr}.entry-top{grid-template-columns:112px minmax(0,1fr);gap:12px}
+ .entry{padding:16px 11px 12px}.entry-name{font-size:16px}.star{font-size:20px}
+ .image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .toolbar{gap:7px}.toolbar select{max-width:100%;font-size:12px}
+}
+@media(max-width:380px){.entry-top{grid-template-columns:94px minmax(0,1fr);gap:9px}.rating-row{font-size:11px}.star{font-size:18px}.image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v0.6：仅保留一套导出布局规则，画布尺寸由实际内容测量 */
+.capture{width:100%;min-width:0}
+.board-title{position:relative;text-align:center;padding:14px 8px 18px;margin:10px 0 18px}
+.board-title h2{margin:0;font-size:clamp(23px,5vw,31px);font-weight:750;letter-spacing:.045em;line-height:1.35;color:#51414a}
+.board-title p{margin:7px 0 0;color:#ad9da5;font-size:12px;line-height:1.65;letter-spacing:.05em}
+.title-meta{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;color:#c39aaa;font-size:9px;letter-spacing:.24em;font-weight:700}
+.title-meta .meta-line{display:inline-block;width:28px;height:1px;background:linear-gradient(90deg,#e6b7c8,transparent)}
+.title-meta .year-stamp{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:23px;padding:0 9px;border-radius:99px;background:#f9e8ee;color:#c47791;letter-spacing:.1em;font-size:10px}
+.title-likes h2 .title-brand{color:#d27d99;letter-spacing:.12em}
+.title-likes h2 .title-dot{color:#d9b1c0;padding:0 5px}
+.title-likes h2 .title-year{color:#51414a}
+.title-likes:after{content:"";display:block;width:66px;height:3px;border-radius:5px;margin:12px auto 0;background:linear-gradient(90deg,#f4d5df,#d98da7,#f4d5df)}
+.title-repo{text-align:left;padding:10px 4px 16px;border-bottom:1px solid #f1e4e9}
+.title-repo .title-meta{justify-content:flex-start;color:#b79da9}
+.title-repo h2{font-size:25px}
+.title-repo h2 .title-brand{color:#d27d99;margin-right:5px}
+.title-repo:after{content:"";display:block;width:44px;height:3px;border-radius:5px;background:#e5b1c2;margin-top:12px}
+.title-recent{text-align:left;padding:12px 14px 15px;border-radius:15px;background:linear-gradient(110deg,#fff0f5,#fff 72%);border:1px solid #f5e2e9}
+.title-recent .title-meta{justify-content:flex-start;color:#c17f97}
+.title-recent h2{font-size:24px}
+.title-recent:after{content:"✦  CURRENTLY INTO";display:block;margin-top:9px;color:#c5aab5;font-size:9px;letter-spacing:.2em}
+.title-art{padding:12px 8px 17px;text-align:left}
+.title-art .title-meta{justify-content:space-between;margin:0 0 8px;color:#a995bd}
+.title-art .title-meta .year-stamp{background:#f1ebf8;color:#8d78bd}
+.title-art h2{font-size:clamp(25px,5.4vw,34px);letter-spacing:.075em}
+.title-art h2 .title-art-accent{color:#8d78bd}
+.title-art:after{content:"";display:block;width:100%;height:1px;margin-top:13px;background:linear-gradient(90deg,#d8cbea,#f0e8f5,transparent)}
+
+@media(max-width:700px){
+ body{padding:10px 8px 26px}
+ .editor{padding:12px}
+ .board{grid-template-columns:1fr}
+ .entry-top{grid-template-columns:minmax(100px,40%) minmax(0,1fr);gap:10px;align-items:start}
+ .entry{padding:14px 11px 12px}
+ .entry-name{font-size:16px}
+ .star{font-size:19px}
+ .image-grid{grid-template-columns:1fr;gap:12px}
+ .toolbar{gap:7px}
+ .toolbar select{max-width:100%;font-size:12px}
+ .title-repo,.title-recent{text-align:left}
+}
+@media(max-width:380px){
+ .entry-top{grid-template-columns:94px minmax(0,1fr);gap:8px}
+ .entry-name{font-size:15px}
+ .star{font-size:18px}
+}
+
+/* TAG：靠近当前卡片的小型浮动选择面板，不再使用全屏遮罩 */
+.tags-area{position:relative;z-index:2;margin-top:12px}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
+.tag-picker{
+ display:none;position:absolute;z-index:80;left:0;top:calc(100% + 7px);
+ width:min(292px,calc(100vw - 42px));max-height:252px;
+ padding:11px;background:#fff;border:1px solid #f0dce5;border-radius:14px;
+ box-shadow:0 10px 28px rgba(124,84,103,.17);
+}
+.tag-picker.open{display:flex;flex-direction:column;gap:8px}
+.tag-picker-head{display:flex;align-items:center;justify-content:space-between;color:#806a75;font-size:12px;font-weight:700}
+.tag-picker-close{width:24px;height:24px;border:0;border-radius:50%;background:#fbf0f4;color:#a77e8e;font-size:17px;line-height:1}
+.tag-search{width:100%;border:1px solid #ecdce4;border-radius:9px;padding:8px 10px;font-size:12px;outline:none;color:var(--ink)}
+.tag-suggestions{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:112px;overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px}
+.tag-suggestion{border:1px solid #f0dce5;background:#fff7fa;color:#bd7890;border-radius:999px;padding:6px 9px;font-size:11px;line-height:1.35}
+.tag-suggestion:active{background:#f8e3eb}
+.tag-feedback{min-height:15px;font-size:10px;line-height:1.4;color:#c47791}
+.tag-feedback.duplicate{color:#9a8d94}
+.tag-custom-row{display:flex;gap:6px}
+.tag-custom-input{min-width:0;flex:1;border:1px solid #eee1e7;border-radius:8px;padding:7px 8px;font-size:11px;outline:none}
+.tag-custom-add{border:1px solid #efdce4;background:#fff;border-radius:8px;padding:6px 9px;color:#bd8195;font-size:10px;white-space:nowrap}
+.tag-add{margin-top:7px}
+@media(max-width:420px){
+ .tag-picker{width:min(270px,calc(100vw - 34px));max-height:232px}
+ .tag-suggestions{max-height:96px}
+}
+
+/* 裁剪弹窗 */
+.crop-overlay{display:none;position:fixed;inset:0;z-index:1400;background:rgba(35,28,33,.72);padding:12px;align-items:center;justify-content:center}
+.crop-overlay.show{display:flex}
+.crop-dialog{width:min(720px,100%);max-height:96vh;overflow:auto;background:#fff;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:12px}
+.crop-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.crop-close{border:0;background:#f8eff3;border-radius:50%;width:32px;height:32px;color:#9a7f8b;font-size:20px}
+.crop-stage{height:min(55vh,480px);min-height:220px;background:#211d20;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.crop-stage img{display:block;max-width:100%;max-height:100%}
+.crop-presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.crop-presets button{border:1px solid #eadce3;background:#fff;border-radius:999px;padding:8px 13px;color:#987b89;font-size:12px}
+.crop-presets button.active{background:#f8e3eb;border-color:#e6afc2;color:#b96f89}
+.crop-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.crop-hint{margin:0;text-align:center;color:#a999a1;font-size:11px}
+
+/* 导出副本：不写死桌面宽度，按编辑区真实宽度进行布局和截图 */
+.export-canvas{
+ width:100%;max-width:none;min-width:0;margin:0;
+ padding:clamp(12px,3.5vw,20px);
+ background:#fffafc;border:1px solid #f2e4eb;border-radius:20px;
+ box-sizing:border-box;overflow:visible;
+}
+.export-canvas .board{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.export-canvas .panel{grid-column:auto;padding:10px;border-radius:15px}
+.export-canvas .items{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.export-canvas .entry{
+ width:100%;height:auto;min-height:0;padding:12px;
+ border-radius:14px;break-inside:avoid;overflow:visible;
+}
+.export-canvas .entry-top{
+ display:grid;grid-template-columns:minmax(116px,40%) minmax(0,1fr);
+ gap:11px;align-items:center;
+}
+.export-canvas .photo-box{
+ width:100%;height:auto;min-height:0;aspect-ratio:auto;
+ padding:0;border:0;background:transparent;overflow:visible;
+ display:flex;align-items:center;justify-content:center;
+}
+.export-canvas .photo-box img{
+ display:block;width:auto;height:auto;max-width:100%;max-height:190px;
+ object-fit:contain;margin:auto;
+}
+.export-canvas .photo-placeholder{display:none}
+.export-canvas .entry-info{gap:7px}
+.export-canvas .entry-name{font-size:17px;min-height:0;padding:4px 0 6px}
+.export-canvas .rating-row{justify-content:space-between;gap:4px;font-size:10px;line-height:1.4}
+.export-canvas .stars{gap:1px}
+.export-canvas .star{font-size:19px;line-height:1}
+.export-canvas .tags-area{margin-top:9px}
+.export-canvas .tag{font-size:10px;padding:4px 7px}
+.export-canvas .reason-wrap{margin-top:9px}
+.export-canvas .reason-label{font-size:10px;margin-bottom:3px}
+.export-canvas .reason{min-height:0;padding:0;border:0;border-radius:0;font-size:12px;line-height:1.55;resize:none}
+.export-canvas .entry-delete,.export-canvas .tag-add,.export-canvas .tag-picker{display:none!important}
+.export-canvas .board-title{margin:0 0 13px}
+.export-canvas .board-title p{display:none}
+.export-canvas .image-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.export-canvas .art-entry{
+ width:100%;height:auto;min-height:0;
+ display:flex;flex-direction:column;align-items:stretch;gap:7px;
+ padding:10px;border:1px solid #eee5ea;border-radius:14px;break-inside:avoid;
+}
+.export-canvas .art-photo{
+ display:block;width:100%;height:auto;min-height:0;aspect-ratio:auto;
+ padding:0;border:0;background:transparent;border-radius:9px;overflow:visible;
+}
+.export-canvas .art-photo img,
+.export-canvas .art-photo.has-image img{
+ display:block;width:100%;height:auto;max-width:100%;max-height:none;
+ object-fit:contain;margin:0;border-radius:9px;
+}
+.export-canvas .art-photo:not(.has-image){
+ min-height:110px;padding:24px 10px;background:#faf7ff;border:1px dashed #d9c9ee;
+}
+.export-canvas .art-photo:not(.has-image) .photo-placeholder{display:block}
+.export-canvas .art-fields{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+.export-canvas .art-fields .small-field{
+ min-height:0;padding:2px 0;border:0;background:transparent;
+ font-size:10px;line-height:1.45;color:#8e7d86;white-space:pre-wrap;word-break:break-word;
+}
+.export-canvas .disclaimer{margin-top:13px}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <h1>随便来点 · 年度记录与 REPO</h1>
+    <div class="sub-en">YOUR PERSONAL ARCHIVE</div><div class="rule"></div>
+  </header>
+
+  <section class="editor">
+    <div class="toolbar">
+      <label for="templateSelect">选择模板</label>
+      <select id="templateSelect">
+        <option value="likes">AIRP·年度喜好榜</option>
+        <option value="repo">AIRP·简单小 REPO</option>
+        <option value="recent">最近我在搞这个！·REPO</option>
+        <option value="art">AI 跑图年度总结</option>
+      </select>
+      <div class="year-wrap" id="yearWrap">
+        <label for="yearSelect">年份</label>
+        <select id="yearSelect"></select>
+        <input id="customYear" type="number" min="1900" max="9999" placeholder="自定义年份" aria-label="自定义年份">
+      </div>
+    </div>
+    <div class="template-note" id="templateNote"></div>
+    <div id="workArea"></div>
+    <div class="export-tools">
+      <button class="btn btn-main" id="previewBtn">预览导出图片</button>
+      <button class="btn btn-light" id="resetBtn">重置当前模板</button>
+    </div>
+    <p class="disclaimer">参考一切红黑榜 / 排行榜 / 年度榜。<br>一切代码由 DeepSeek 和 ChatGPT 输出，如有 Bug 的话很抱歉。<br>2026.12.23 · v0.7</p>
+  </section>
+</div>
+
+<datalist id="tagSuggestions"></datalist>
+
+<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true" aria-label="图片裁剪">
+ <div class="crop-dialog"><div class="crop-head"><span>调整图片裁剪范围</span><button class="crop-close" type="button" onclick="closeCropper()">×</button></div>
+  <div class="crop-stage"><img id="cropImage" alt="待裁剪图片"></div>
+  <div class="crop-presets"><button type="button" data-crop-preset="free" class="active" onclick="setCropPreset('free')">自由裁剪</button><button type="button" data-crop-preset="square" onclick="setCropPreset('square')">1:1 正方形</button><button type="button" data-crop-preset="portrait" onclick="setCropPreset('portrait')">3:4 竖图</button></div>
+  <p class="crop-hint">可拖动图片调整位置，也可缩放；裁剪框不限制尺寸。</p>
+  <div class="crop-actions"><button class="btn btn-light" type="button" onclick="closeCropper()">取消</button><button class="btn btn-main" type="button" onclick="finishCrop()">使用这张图片</button></div>
+ </div>
+</div>
+
+<div class="preview-overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-label="导出预览">
+  <div class="preview-dialog">
+    <div class="preview-head"><h3>导出预览 · 确认无误后保存</h3><button id="closePreview" aria-label="关闭">×</button></div>
+    <div class="preview-image-wrap"><img id="previewImage" alt="导出图片预览"></div>
+    <p class="preview-hint">预览图仅供确认。点击「确认保存 PNG」后才会下载图片。</p>
+    <div class="preview-actions">
+      <button class="btn btn-light" id="backEdit">返回编辑</button>
+      <button class="btn btn-main" id="confirmSave">确认保存 PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BUILTIN_TAGS = `洁,不洁,心洁身不洁,身洁心不洁,薛定谔的洁,薛定谔的不洁,神人,逆天,顺直,萌男,绿茶,贱男,公狗,贱狗,傻狗,疯狗,萌狗,呆猫,傻猫,萌猫,坏猫,贱猫,骑士役,王子役,轻浮役,吐槽役,舔狗,纯爱,多人,1v1,双人,恨海情天,圣人私心,烂人真心,狗,猫,骨科,姐弟,兄妹,母子,父女,母女,姐妹,乱伦,病娇,G向,罪犯相关,穷鬼,有钱少爷,傲娇,女上位,同人男,厌同男,弯掰直,纯骚,非人类,粘人,无感情,三无,冷脸男,热血笨蛋,肌肉笨蛋,特摄,浮力系,重力系,airp弟,前任,前夫,爱而不自知,怨夫,鳏夫,妒夫,毒夫,最毒不过男人心,学生,老师,丈夫,男朋友,哥哥,兄长,弟弟,爸爸,挚友,蔷薇破灭,百合破灭,西幻,现代,古风,古代,历史,同人,游戏同人,动漫同人,漫画同人,女绿,男绿,NTR,无性别,性别转换,万人迷,万人嫌,日常,史诗`.split(',');
+const templates = {
+ likes:{title:y=>`AIRP·${y}年喜好榜`,sub:'今年我迷上了这些卡',intro:'谢谢姐妹拉我入坑 AIRP，我搞 AIRP 的这些年比我度过的所有人生都苦，我要用一辈子报复你。',kind:'likes'},
+ repo:{title:()=>`AIRP·简单小 REPO`,sub:'把喜欢的模型、角色卡、预设、扩展程序与网站收进收藏夹',intro:'比较通用的 REPO 表：模型、角色卡、预设、扩展程序、网站……喜欢什么就记录什么。',kind:'repo'},
+ recent:{title:()=>`最近我在搞这个！·REPO`,sub:'不完全限制 AIRP 范围，最近喜欢什么就记下什么',intro:'不限定 AIRP，游戏、作品、工具、网站，最近在折腾的东西都可以放进来。',kind:'repo'},
+ art:{title:y=>`AI 跑图年度总结 · ${y}`,sub:'今年跑了多少张图捏？请展示出自己最喜欢的那些吧！',intro:'记录年度最喜欢的 AI 图片、使用的画师串与创作感想。',kind:'art'}
+};
+const workArea=document.getElementById('workArea');
+const templateSelect=document.getElementById('templateSelect');
+const yearWrap=document.getElementById('yearWrap');
+const yearSelect=document.getElementById('yearSelect');
+const customYear=document.getElementById('customYear');
+const note=document.getElementById('templateNote');
+let currentTemplate='likes', previewDataUrl='';
+
+for(let y=2020;y<=2035;y++){const o=document.createElement('option');o.value=y;o.textContent=y+' 年';if(y===2026)o.selected=true;yearSelect.appendChild(o)}
+const currentYear=()=>customYear.value.trim()||yearSelect.value;
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function titleFor(){const t=templates[currentTemplate];return typeof t.title==='function'?t.title(currentYear()):t.title}
+function introFor(){return templates[currentTemplate].intro}
+function refreshHeader(){
+ const t=templates[currentTemplate];
+ note.textContent=t.intro;
+ if(currentTemplate==='likes'||currentTemplate==='art'){yearWrap.classList.add('show')}else{yearWrap.classList.remove('show')}
+}
+function photoMarkup(){return `<label class="photo-box"><input type="file" accept="image/*" class="no-export image-input"><img alt="" draggable="false"><span class="photo-placeholder"><b>＋</b>点击上传图片</span></label>`}
+function starsMarkup(label,count=5){return `<div class="rating-row"><span>${esc(label)}</span><span class="stars" role="group" aria-label="${esc(label)}">${Array.from({length:count},(_,i)=>`<button type="button" class="star no-export" data-star="${i+1}" aria-label="${i+1} 星">★</button>`).join('')}</span></div>`}
+function tagMarkup(){return `<div class="tags-area">
+ <div class="tag-list"></div>
+ <button type="button" class="tag-add no-export">＋ 添加新的 TAG</button>
+ <div class="tag-picker no-export">
+  <div class="tag-picker-head"><span>选择 TAG</span><button type="button" class="tag-picker-close" aria-label="关闭">×</button></div>
+  <input class="tag-search" type="text" placeholder="搜索 TAG">
+  <div class="tag-suggestions"></div>
+  <div class="tag-feedback" role="status" aria-live="polite"></div>
+  <div class="tag-custom-row"><input class="tag-custom-input" type="text" placeholder="没有找到？输入自定义 TAG"><button type="button" class="tag-custom-add">添加</button></div>
+ </div>
+</div>`}
+function commonEntry(kind,index){
+ const ratings=kind==='likes'?starsMarkup('游戏体验')+starsMarkup('剧情 / 攻略过程有趣程度'):starsMarkup('整体体验')+starsMarkup('推荐程度');
+ return `<article class="entry"><button class="entry-delete no-export" type="button" title="删除条目">×</button>
+ <div class="entry-top">${photoMarkup()}<div class="entry-info"><input class="entry-name" maxlength="50" placeholder="${kind==='likes'?'角色 / 作品名称':'名称'}">${ratings}</div></div>
+ ${tagMarkup()}<div class="reason-wrap"><div class="reason-label">记录理由</div><textarea class="reason" rows="2" placeholder="写下喜欢它 / 推荐它的理由……"></textarea></div></article>`;
+}
+function artEntry(index){
+ return `<article class="art-entry"><button class="entry-delete no-export" type="button" title="删除图片">×</button>
+ <label class="art-photo"><input type="file" accept="image/*" class="no-export image-input"><img alt=""><span class="photo-placeholder"><b>＋</b>上传图片</span></label>
+ <div class="art-fields"><input class="small-field" placeholder="使用的画师串"><textarea class="small-field art-thought" rows="2" placeholder="感想"></textarea></div></article>`;
+}
+function titleMarkup(){
+ const t=templates[currentTemplate];
+ if(currentTemplate==='likes')return `<header class="board-title title-likes">
+  <div class="title-meta"><span>✦ FAVORITES COLLECTION</span><i class="meta-line"></i><span class="year-stamp">${esc(currentYear())}</span></div>
+  <h2><span class="title-brand">AIRP</span><i class="title-dot">·</i><span class="title-year">${esc(currentYear())}</span><span>年喜好榜</span></h2><p>${esc(t.sub)}</p>
+ </header>`;
+ if(currentTemplate==='repo')return `<header class="board-title title-repo">
+  <div class="title-meta"><span>PERSONAL REVIEW FILE</span><i class="meta-line"></i><span>NO. 01</span></div>
+  <h2><span class="title-brand">AIRP</span>·简单小 REPO</h2><p>${esc(t.sub)}</p>
+ </header>`;
+ if(currentTemplate==='recent')return `<header class="board-title title-recent">
+  <div class="title-meta"><span>✧ RECENTLY / CURRENT FAVORITES</span></div>
+  <h2>最近我在搞这个！</h2><p>${esc(t.sub)}</p>
+ </header>`;
+ return `<header class="board-title title-art">
+  <div class="title-meta"><span>AI IMAGE ARCHIVE</span><span class="year-stamp">${esc(currentYear())}</span></div>
+  <h2><span class="title-art-accent">AI</span> 跑图年度总结</h2><p>${esc(t.sub)}</p>
+ </header>`;
+}
+function updateBoardTitle(){
+ const old=workArea.querySelector('.board-title');if(!old)return;
+ const holder=document.createElement('div');holder.innerHTML=titleMarkup();old.replaceWith(holder.firstElementChild);
+}
+function buildBoard(){
+ const t=templates[currentTemplate];
+ if(currentTemplate==='art'){
+   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="image-grid" id="artGrid">${Array.from({length:2},(_,i)=>artEntry(i)).join('')}</div><button class="add-entry no-export" id="addArt">＋ 添加更多</button></div>`;
+ }else{
+   const heading=currentTemplate==='repo'?'REPO 收藏夹':'最近在搞';
+   const en='MY REPO';
+   const panelHead=currentTemplate==='likes'?'':`<div class="panel-head"><span class="panel-badge">${heading}</span><span class="panel-en">${en}</span></div>`;
+   workArea.innerHTML=`<div class="capture" id="capture">${titleMarkup()}<div class="board"><section class="panel">${panelHead}<div class="items" id="entryList">${commonEntry(t.kind,0)+commonEntry(t.kind,1)}</div><button class="add-entry no-export" id="addEntry">＋ 添加一项</button></section></div></div>`;
+ }
+ bindAll();
+}
+let cropperInstance=null,cropTarget=null,cropAspect=NaN,cropperReady=null;
+async function loadCropper(){
+ if(window.Cropper)return;
+ if(!cropperReady){cropperReady=new Promise((resolve,reject)=>{
+  if(!document.getElementById('cropperCss')){const l=document.createElement('link');l.id='cropperCss';l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css';document.head.appendChild(l)}
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js';sc.onload=()=>window.Cropper?resolve():reject(new Error('裁剪组件加载失败'));sc.onerror=()=>reject(new Error('裁剪组件加载失败，请检查网络'));document.head.appendChild(sc);
+ })}return cropperReady;
+}
+function openCropper(file,label){
+ if(!file||!file.type.startsWith('image/'))return;
+ const reader=new FileReader();reader.onload=async e=>{
+  try{await loadCropper();cropTarget=label;const image=document.getElementById('cropImage');image.src=e.target.result;document.getElementById('cropOverlay').classList.add('show');
+   if(cropperInstance){cropperInstance.destroy();cropperInstance=null}
+   cropperInstance=new Cropper(image,{viewMode:1,dragMode:'move',autoCropArea:.88,background:false, responsive:true,restore:false, guides:true,center:true,highlight:false, movable:true,zoomable:true,rotatable:false,scalable:false, aspectRatio:NaN});
+   setCropPreset('free');
+  }catch(err){alert(err.message||'无法打开图片裁剪工具')}
+ };reader.readAsDataURL(file);
+}
+function setCropPreset(preset){
+ const map={free:NaN,square:1,portrait:3/4};cropAspect=map[preset];
+ if(cropperInstance)cropperInstance.setAspectRatio(cropAspect);
+ document.querySelectorAll('[data-crop-preset]').forEach(b=>b.classList.toggle('active',b.dataset.cropPreset===preset));
+}
+function finishCrop(){
+ if(!cropperInstance||!cropTarget)return;
+ const canvas=cropperInstance.getCroppedCanvas({maxWidth:1800,maxHeight:1800,imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
+ if(!canvas)return;
+ const img=cropTarget.querySelector('img');img.src=canvas.toDataURL('image/png');cropTarget.classList.add('has-image');
+ closeCropper();
+}
+function closeCropper(){document.getElementById('cropOverlay').classList.remove('show');if(cropperInstance){cropperInstance.destroy();cropperInstance=null}cropTarget=null}
+function bindImage(label){
+ const input=label.querySelector('.image-input');
+ input.addEventListener('change',()=>{const file=input.files&&input.files[0];if(file)openCropper(file,label);input.value=''});
+}
+function showTagFeedback(picker,message,duplicate=false){
+ const feedback=picker.querySelector('.tag-feedback');
+ feedback.textContent=message;
+ feedback.classList.toggle('duplicate',duplicate);
+ clearTimeout(feedback._timer);
+ feedback._timer=setTimeout(()=>{feedback.textContent='';feedback.classList.remove('duplicate')},2200);
+}
+function addTag(entry,value){
+ const v=String(value||'').trim().replace(/^#+/,'');
+ if(!v)return 'empty';
+ const list=entry.querySelector('.tag-list');
+ if([...list.children].some(x=>x.dataset.value===v))return 'duplicate';
+ const chip=document.createElement('span');chip.className='tag';chip.dataset.value=v;
+ const text=document.createElement('span');text.textContent='#'+v;
+ const del=document.createElement('button');del.type='button';del.className='no-export';del.textContent='×';del.title='移除标签';del.addEventListener('click',()=>chip.remove());
+ chip.append(text,del);list.appendChild(chip);
+ return 'added';
+}
+function renderTagSuggestions(entry,query){
+ const picker=entry.querySelector('.tag-picker');
+ const host=picker.querySelector('.tag-suggestions');host.innerHTML='';
+ const q=String(query||'').trim().replace(/^#+/,'').toLowerCase();
+ const matches=BUILTIN_TAGS.filter(t=>!q||t.toLowerCase().includes(q));
+ if(matches.length){
+  matches.forEach(tag=>{
+   const b=document.createElement('button');b.type='button';b.className='tag-suggestion';b.textContent='#'+tag;
+   b.addEventListener('click',()=>{
+    const result=addTag(entry,tag);
+    showTagFeedback(picker,result==='added'?'已添加成功：#'+tag:result==='duplicate'?'这个 TAG 已经添加过啦':'请输入 TAG',result==='duplicate');
+   });
+   host.appendChild(b);
+  });
+ }else{
+  const msg=document.createElement('div');msg.className='tag-empty';msg.textContent='没有匹配的内置 TAG，可以在下方添加自定义标签。';host.appendChild(msg);
+ }
+}
+function closeTagPicker(entry){entry.querySelector('.tag-picker').classList.remove('open')}
+function openTagPicker(entry){
+ const picker=entry.querySelector('.tag-picker');
+ document.querySelectorAll('.tag-picker.open').forEach(p=>p.classList.remove('open'));
+ picker.classList.add('open');
+ const search=picker.querySelector('.tag-search');search.value='';
+ renderTagSuggestions(entry,'');
+ search.focus();
+}
+function commitCustomTag(entry){
+ const picker=entry.querySelector('.tag-picker');
+ const input=picker.querySelector('.tag-custom-input');
+ const value=input.value.trim().replace(/^#+/,'');
+ if(!value){showTagFeedback(picker,'先输入一个 TAG 哦',true);return}
+ const result=addTag(entry,value);
+ showTagFeedback(picker,result==='added'?'已添加成功：#'+value:result==='duplicate'?'这个 TAG 已经添加过啦':'请输入 TAG',result==='duplicate');
+ if(result==='added')input.value='';
+}
+function bindEntry(entry){
+ const photo=entry.querySelector('.photo-box');if(photo)bindImage(photo);
+ entry.querySelectorAll('.star').forEach(btn=>btn.addEventListener('click',()=>{
+   const group=btn.parentElement;const n=Number(btn.dataset.star);const was=btn.classList.contains('on')&&[...group.children].filter(x=>x.classList.contains('on')).length===n;
+   [...group.children].forEach((s,i)=>{s.classList.toggle('on',!was&&i<n);s.setAttribute('aria-pressed',String(!was&&i<n))});
+ }));
+ const add=entry.querySelector('.tag-add');
+ const picker=entry.querySelector('.tag-picker');
+ const search=picker.querySelector('.tag-search');
+ add.addEventListener('click',()=>{if(picker.classList.contains('open'))closeTagPicker(entry);else openTagPicker(entry)});
+ picker.querySelector('.tag-picker-close').addEventListener('click',()=>closeTagPicker(entry));
+ search.addEventListener('input',()=>renderTagSuggestions(entry,search.value));
+ picker.querySelector('.tag-custom-add').addEventListener('click',()=>commitCustomTag(entry));
+ picker.querySelector('.tag-custom-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitCustomTag(entry)}});
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const first=picker.querySelector('.tag-suggestion');if(first)first.click();else commitCustomTag(entry)}});
+ picker.addEventListener('click',e=>e.stopPropagation());
+ entry.querySelector('.entry-delete').addEventListener('click',()=>{if(entry.parentElement.children.length<=1){alert('至少保留一项哦。');return}entry.remove();reindex()});
+}
+function bindArtEntry(entry){
+ bindImage(entry.querySelector('.art-photo'));
+ entry.querySelector('.entry-delete').addEventListener('click',()=>{if(entry.parentElement.children.length<=1){alert('至少保留一张图片哦。');return}entry.remove();reindex()});
+}
+function reindex(){workArea.querySelectorAll('.entry-number').forEach((n,i)=>n.textContent=String(i+1).padStart(2,'0'))}
+function bindAll(){
+ if(currentTemplate==='art'){
+  workArea.querySelectorAll('.art-entry').forEach(bindArtEntry);
+  document.getElementById('addArt').addEventListener('click',()=>{const grid=document.getElementById('artGrid');const temp=document.createElement('div');temp.innerHTML=artEntry(grid.children.length);const entry=temp.firstElementChild;grid.appendChild(entry);bindArtEntry(entry);reindex()});
+ }else{
+  workArea.querySelectorAll('.entry').forEach(bindEntry);
+  document.getElementById('addEntry').addEventListener('click',()=>{const list=document.getElementById('entryList');const temp=document.createElement('div');temp.innerHTML=commonEntry(templates[currentTemplate].kind,list.children.length);const entry=temp.firstElementChild;list.appendChild(entry);bindEntry(entry);reindex()});
+ }
+}
+function render(){refreshHeader();buildBoard()}
+const templateViews={};
+const templateYears={};
+templateSelect.addEventListener('change',()=>{
+ const next=templateSelect.value;
+ if(next===currentTemplate)return;
+ const currentView=workArea.querySelector('#capture');
+ if(currentView)templateViews[currentTemplate]=currentView;
+ templateYears[currentTemplate]={year:yearSelect.value,custom:customYear.value};
+ currentTemplate=next;
+ const savedYear=templateYears[currentTemplate];
+ if(savedYear){yearSelect.value=savedYear.year||'2026';customYear.value=savedYear.custom||''}
+ else{yearSelect.value='2026';customYear.value=''}
+ refreshHeader();
+ if(templateViews[currentTemplate]){
+   workArea.replaceChildren(templateViews[currentTemplate]);
+ }else{
+   buildBoard();
+ }
+});
+yearSelect.addEventListener('change',()=>{customYear.value='';if(currentTemplate==='likes'||currentTemplate==='art')updateBoardTitle()});
+customYear.addEventListener('input',()=>{if(currentTemplate==='likes'||currentTemplate==='art')updateBoardTitle()});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+ if(confirm('确定重置当前模板的全部内容吗？')){
+   delete templateViews[currentTemplate];
+   render();
+   templateViews[currentTemplate]=workArea.querySelector('#capture');
+ }
+});
+
+function replaceFieldsForExport(clone,source){
+ const srcFields=[...source.querySelectorAll('input:not([type=file]),textarea')];
+ const dstFields=[...clone.querySelectorAll('input:not([type=file]),textarea')];
+ // 克隆尚未移除任何 no-export 节点，因此源与副本的表单字段顺序必须完全一致。
+ if(srcFields.length!==dstFields.length)throw new Error('导出字段数量不一致，请重试。');
+ srcFields.forEach((field,i)=>{
+  const target=dstFields[i];
+  if(!target || target.tagName!==field.tagName || target.className!==field.className){
+   throw new Error('导出字段对应关系异常，已停止生成以避免文字错位。');
+  }
+  const div=document.createElement('div');div.className=target.className;
+  const value=field.value.trim();
+  if(field.classList.contains('entry-name'))div.textContent=value||field.placeholder||'';
+  else if(field.classList.contains('small-field'))div.textContent=value?`${field.placeholder.replace(/[：:]$/,'')}：${value}`:'';
+  else div.textContent=value;
+  if(field.classList.contains('entry-name'))div.style.cssText='font-weight:700;min-height:0;white-space:pre-wrap;word-break:break-word;';
+  if(field.classList.contains('reason'))div.style.cssText='min-height:0;white-space:pre-wrap;word-break:break-word;';
+  if(field.classList.contains('small-field'))div.style.cssText='min-height:0;white-space:pre-wrap;word-break:break-word;';
+  target.replaceWith(div);
+ });
+ clone.querySelectorAll('.star').forEach(star=>{
+  const span=document.createElement('span');span.className='star-static';
+  span.textContent='★';
+  span.style.cssText=`display:inline-block;font-size:19px;line-height:1;color:${star.classList.contains('on')?'#e58ca8':'#d9d5d8'};padding:0 1px`;
+  star.replaceWith(span);
+ });
+ clone.querySelectorAll('.tag-list').forEach(list=>{if(!list.children.length)list.remove()});
+ clone.querySelectorAll('.tags-area').forEach(area=>{if(!area.querySelector('.tag-list'))area.remove()});
+}
+async function makePreview(){
+ const source=document.getElementById('capture');
+ if(!source){alert('没有找到导出内容。');return}
+ const btn=document.getElementById('previewBtn');btn.disabled=true;btn.textContent='正在生成预览…';
+ let holder;
+ try{
+  if(!window.html2canvas){
+   await new Promise((resolve,reject)=>{
+    const existing=document.querySelector('script[data-html2canvas]');
+    if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('图片导出组件加载失败，请检查网络后重试。')),{once:true});return}
+    const script=document.createElement('script');script.dataset.html2canvas='1';
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    script.onload=resolve;script.onerror=()=>reject(new Error('图片导出组件加载失败，请检查网络后重试。'));
+    document.head.appendChild(script);
+   });
+  }
+  const sourceRect=source.getBoundingClientRect();
+  const contentWidth=Math.max(280,Math.ceil(sourceRect.width));
+  const clone=source.cloneNode(true);
+  clone.classList.add('export-canvas');
+  clone.style.width=contentWidth+'px';
+  clone.style.maxWidth='none';
+  // 必须先把所有输入框/文本域替换为静态文字，再删除 no-export 控件。
+  // 否则 TAG 搜索框等位于 no-export 面板内的输入框会造成字段索引错位，
+  // 后续卡片的名称、理由和 REPO 感想就可能被替换到错误位置或消失。
+  replaceFieldsForExport(clone,source);
+  clone.querySelectorAll('.no-export:not(.star)').forEach(n=>n.remove());
+  clone.querySelectorAll('.board-title p').forEach(n=>n.remove());
+
+  holder=document.createElement('div');
+  holder.style.cssText=`position:fixed;left:-100000px;top:0;width:${contentWidth}px;margin:0;padding:0;z-index:-1;`;
+  holder.appendChild(clone);document.body.appendChild(holder);
+
+  await Promise.all([...clone.querySelectorAll('img')].map(img=>{
+   if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+   return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve});
+  }));
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+
+  const measured=clone.getBoundingClientRect();
+  if(!measured.width||!measured.height)throw new Error('导出区域尺寸异常，请重新打开预览。');
+
+  // 不再传入独立的 width / windowWidth 截图尺寸，避免画布比内容更宽。
+  const canvas=await html2canvas(clone,{
+   scale:2,backgroundColor:'#fffafc',useCORS:true,logging:false,
+   scrollX:0,scrollY:0
+  });
+  previewDataUrl=canvas.toDataURL('image/png');
+  document.getElementById('previewImage').src=previewDataUrl;
+  document.getElementById('previewOverlay').classList.add('show');
+ }catch(err){console.error(err);alert('生成预览失败：'+err.message)}
+ finally{if(holder)holder.remove();btn.disabled=false;btn.textContent='预览导出图片'}
+}
+document.getElementById('previewBtn').addEventListener('click',makePreview);
+function closePreview(){document.getElementById('previewOverlay').classList.remove('show')}
+document.getElementById('closePreview').addEventListener('click',closePreview);
+document.getElementById('backEdit').addEventListener('click',closePreview);
+document.getElementById('previewOverlay').addEventListener('click',e=>{if(e.target.id==='previewOverlay')closePreview()});
+document.getElementById('confirmSave').addEventListener('click',()=>{
+ if(!previewDataUrl)return;
+ const a=document.createElement('a');a.href=previewDataUrl;
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ a.download=`AIRP_${currentTemplate}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.png`;
+ document.body.appendChild(a);a.click();a.remove();closePreview();
+});
+render();
+templateViews[currentTemplate]=workArea.querySelector('#capture');
+</script>
+</body>
+</html>
